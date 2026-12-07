@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=IBM+Plex+Sans+Thai:wght@400;500&display=swap">
 <style>
 /* Layout: a dark reading room. The book floats under a cold screen-light; chrome is thin and sits at the edges.
-   Red and cyan come from the cover lettering (THING BEHIND / SCREEN) and stand for ID-403 and the phone glow. */
+   Red and cyan come from the cover lettering (THING BEHIND / SCREEN) and stand for ID-404 and the phone glow. */
 :root {
   --void: #0a0b0f;
   --desk: #12131a;
@@ -126,7 +126,7 @@ button { font: inherit; color: inherit; }
 .lamp { position: absolute; inset: 0; background: radial-gradient(ellipse 30% 45% at var(--x,70%) 8%, rgba(255,250,235,.38), transparent 70%); mix-blend-mode: screen; animation: lamp 4s steps(1) infinite; }
 @keyframes lamp { 0%,100% { opacity: 1; } 51% { opacity: .2; } 53% { opacity: 1; } 55% { opacity: .4; } 57% { opacity: 1; } 83% { opacity: .55; } 84% { opacity: 1; } }
 
-/* ID-403 eyes + glitch bands */
+/* ID-404 eyes + glitch bands */
 .eye { position: absolute; width: 4.6%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%,-50%);
   background: radial-gradient(circle, rgba(255,90,100,.95), rgba(229,40,63,.6) 35%, transparent 70%); mix-blend-mode: screen; animation: eye 2.4s ease-in-out infinite; }
 @keyframes eye { 0%,100% { opacity: .55; transform: translate(-50%,-50%) scale(.9); } 50% { opacity: 1; transform: translate(-50%,-50%) scale(1.25); } }
@@ -295,7 +295,7 @@ a.cta { text-decoration: none; display: inline-block; }
   </div>
 </section>
 
-<section class="overlay out" id="interlude" hidden aria-label="ID-403">
+<section class="overlay out" id="interlude" hidden aria-label="ID-404">
   <div class="inter-body">
     <div class="clip-wrap">
       <video id="clip" src="img/id403.mp4" poster="img/id403-poster.jpg" muted playsinline loop preload="auto"></video>
@@ -310,7 +310,7 @@ a.cta { text-decoration: none; display: inline-block; }
 
 <section class="overlay out" id="gate" hidden>
   <div class="gate-card">
-    <div class="eyebrow">โลกในหัว · ID-403</div>
+    <div class="eyebrow">โลกในหัว · ID-404</div>
     <h2>เลือกเอง</h2>
     <p>ส่วนนี้จะเป็นเกมที่ผู้อ่านรับบทเป็นเมษ และตัดสินใจว่าจะทำอะไรกับโพสต์ของปุยเมฆ ตอนจบเปลี่ยนตามสิ่งที่เลือก</p>
     <div class="chips">
@@ -573,7 +573,7 @@ a.cta { text-decoration: none; display: inline-block; }
     show(il);
     v.currentTime = 0;
     const p = v.play(); if (p && p.catch) p.catch(() => {});
-    const msg = "ID-403";
+    const msg = "ID-404";
     let i = 0; tl.textContent = "";
     clearInterval(typeTimer);
     typeTimer = setInterval(() => { tl.textContent = msg.slice(0, ++i) + (i < msg.length ? "_" : ""); if (i >= msg.length) clearInterval(typeTimer); }, 180);
