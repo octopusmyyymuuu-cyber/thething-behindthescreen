@@ -1,0 +1,203 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>The Lost Station 3D · ต้นแบบ</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ด่าน 1: THE LOST STATION — โลกสีฟ้าในหัวเมษ แล้วลงไปสถานีใต้ดินที่ต้องจับผิดความผิดปกติ */
+:root{color-scheme:dark;--bg:#0b0814;--fg:#fff;--soft:#e8e2f8;--muted:#b9b3e6;--gold:#f6d98f;--red:#ff3b5c;--mes:#a9b8ff;--scan:#7fe0ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);overflow:hidden;font-family:"Chakra Petch","Leelawadee UI","Thonburi",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#wrap{height:100%;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:360px;height:640px;--u:1px;overflow:hidden;background:#000}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+button{font-family:inherit;color:var(--fg);cursor:pointer}
+button:focus-visible{outline:calc(var(--u)*2) solid var(--gold);outline-offset:calc(var(--u)*2)}
+.top{position:absolute;top:calc(var(--u)*8);width:calc(var(--u)*42);height:calc(var(--u)*42);background:#160f26cc;border:calc(var(--u)*2) solid #ffffff77;border-radius:calc(var(--u)*6);font-size:calc(var(--u)*11.5);font-weight:700;padding:0;line-height:1.15;z-index:8}
+#bSnd{right:calc(var(--u)*8)}#bPause{left:calc(var(--u)*8)}#bRule{right:calc(var(--u)*56)}
+#hud{position:absolute;left:calc(var(--u)*58);right:calc(var(--u)*104);top:calc(var(--u)*8);z-index:4;pointer-events:none;background:#160f26c4;border-radius:calc(var(--u)*8);padding:calc(var(--u)*5) calc(var(--u)*8)}
+#stage.land #hud{right:auto;width:calc(var(--u)*220)}
+#hr{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(var(--u)*11);letter-spacing:.06em;font-weight:700;color:var(--soft)}
+#hr b{color:var(--gold);font-size:calc(var(--u)*11)}
+#tbar{height:calc(var(--u)*5);background:#0008;border-radius:calc(var(--u)*4);overflow:hidden;margin-top:calc(var(--u)*4)}
+#tfill{height:100%;width:100%;background:linear-gradient(90deg,#ff3b5c,#ffb0c0)}
+#banner{position:absolute;left:0;right:0;top:22%;text-align:center;z-index:3;pointer-events:none;opacity:0;transition:opacity .8s;text-shadow:0 0 calc(var(--u)*8) #000}
+#banner h3{margin:0;font-size:calc(var(--u)*12);letter-spacing:.3em}
+#banner h2{margin:calc(var(--u)*4) 0;font-size:calc(var(--u)*28);letter-spacing:.08em}
+#banner p{margin:0 auto;font-size:calc(var(--u)*13);max-width:calc(var(--u)*300);line-height:1.5;background:#0009;padding:calc(var(--u)*4) calc(var(--u)*10);border-radius:calc(var(--u)*8);display:inline-block}
+#hint{position:absolute;left:calc(var(--u)*12);right:calc(var(--u)*12);top:calc(var(--u)*62);text-align:center;font-size:calc(var(--u)*12.5);pointer-events:none;z-index:3;transition:opacity .5s;line-height:1.5}
+#hint span{background:#160f26d9;padding:calc(var(--u)*4) calc(var(--u)*10);border-radius:calc(var(--u)*10);display:inline-block;border:1px solid #ffffff30}
+#sub{position:absolute;left:calc(var(--u)*16);right:calc(var(--u)*16);bottom:calc(var(--u)*120);text-align:center;font-size:calc(var(--u)*12.5);pointer-events:none;z-index:3;opacity:0;transition:opacity .4s;color:#ffe9b0}
+#sub span{background:#000b;padding:calc(var(--u)*3) calc(var(--u)*9);border-radius:calc(var(--u)*4)}
+#stage.land #sub{bottom:calc(var(--u)*70)}
+#joyv{position:absolute;width:calc(var(--u)*84);height:calc(var(--u)*84);margin:calc(var(--u)*-42) 0 0 calc(var(--u)*-42);border-radius:50%;border:calc(var(--u)*2) solid #ffffff99;background:#ffffff10;z-index:3;pointer-events:none}
+#joyv i{position:absolute;left:50%;top:50%;width:calc(var(--u)*34);height:calc(var(--u)*34);margin:calc(var(--u)*-17) 0 0 calc(var(--u)*-17);border-radius:50%;background:#ffffffaa}
+#talk{position:absolute;left:calc(var(--u)*10);right:calc(var(--u)*10);bottom:calc(var(--u)*14);z-index:9}
+#stage.land #talk{left:calc(var(--u)*80);right:calc(var(--u)*80)}
+#dlg{background:#160f26f2;border:calc(var(--u)*3) solid #fff;padding:calc(var(--u)*9) calc(var(--u)*12) calc(var(--u)*16);min-height:calc(var(--u)*78);position:relative}
+#dlg.mes{border-color:var(--mes)}#dlg.mes #who{color:var(--mes)}
+#dlg.id{border-color:var(--red);background:#1a0812f2}#dlg.id #who{color:var(--red)}
+#who{font-size:calc(var(--u)*12.5);font-weight:700;letter-spacing:.1em;margin-bottom:calc(var(--u)*3)}
+#txt{font-size:calc(var(--u)*16);line-height:1.5;font-weight:500;min-height:1.5em}
+#more{position:absolute;right:calc(var(--u)*10);bottom:calc(var(--u)*3);font-size:calc(var(--u)*11.5);opacity:.65}
+#frag{position:absolute;left:50%;top:calc(var(--u)*70);transform:translateX(-50%);width:calc(var(--u)*290);z-index:8;opacity:0;transition:opacity .8s;pointer-events:none}
+#stage.land #frag{top:calc(var(--u)*20);width:calc(var(--u)*260)}
+#frag.on{opacity:1}
+.card{background:#f6f3ff;color:#2a2040;border-radius:calc(var(--u)*12);padding:calc(var(--u)*10) calc(var(--u)*12);box-shadow:0 calc(var(--u)*6) calc(var(--u)*24) #0009;font-family:system-ui,"Chakra Petch",sans-serif}
+.card .h{display:flex;align-items:center;gap:calc(var(--u)*7);font-size:calc(var(--u)*11)}
+.card .av{width:calc(var(--u)*24);height:calc(var(--u)*24);border-radius:50%;background:#8a9ad8;flex:none}
+.card .h b{display:block;font-size:calc(var(--u)*12)}.card .h small{color:#7a7096}
+.card p{margin:calc(var(--u)*8) 0 calc(var(--u)*4);font-size:calc(var(--u)*13.5);line-height:1.5;font-weight:600}
+.bl{filter:blur(calc(var(--u)*3.2));opacity:.85}
+.card .tag{font-size:calc(var(--u)*9.5);color:#a03050;letter-spacing:.06em;font-weight:700}
+/* ปุ่มแคป */
+#bCap{position:absolute;right:calc(var(--u)*16);bottom:calc(var(--u)*26);width:calc(var(--u)*82);height:calc(var(--u)*82);border-radius:50%;z-index:5;font-size:calc(var(--u)*14);font-weight:700;border:calc(var(--u)*3) solid #fff;background:radial-gradient(circle,#2a1530ee 58%,#ff3b5c55 60%);box-shadow:0 0 calc(var(--u)*14) #ff3b5c88;line-height:1.1;padding:0}
+#bCap i{display:block;margin:0 auto calc(var(--u)*3);width:calc(var(--u)*26);height:calc(var(--u)*18);border:calc(var(--u)*2.5) solid #fff;border-radius:calc(var(--u)*4);position:relative}
+#bCap i::after{content:"";position:absolute;left:50%;top:50%;width:calc(var(--u)*8);height:calc(var(--u)*8);margin:calc(var(--u)*-4) 0 0 calc(var(--u)*-4);border-radius:50%;background:#fff}
+#bCap.used{opacity:.35;box-shadow:none}
+#stage.land #bCap{right:calc(var(--u)*18);bottom:calc(var(--u)*18)}
+/* โหมดกล้อง */
+#cam{position:absolute;inset:0;z-index:6;pointer-events:none;display:none}
+#cam.on{display:block}
+#cam .c{position:absolute;width:calc(var(--u)*30);height:calc(var(--u)*30);border:calc(var(--u)*3) solid #fff}
+#cam .c1{left:calc(var(--u)*14);top:calc(var(--u)*60);border-right:0;border-bottom:0}#cam .c2{right:calc(var(--u)*14);top:calc(var(--u)*60);border-left:0;border-bottom:0}
+#cam .c3{left:calc(var(--u)*14);bottom:calc(var(--u)*20);border-right:0;border-top:0}#cam .c4{right:calc(var(--u)*14);bottom:calc(var(--u)*20);border-left:0;border-top:0}
+#cam .rec{position:absolute;left:calc(var(--u)*52);top:calc(var(--u)*66);font-size:calc(var(--u)*12);font-weight:700;color:#ff6a80;letter-spacing:.1em}
+#cam .tip{position:absolute;left:0;right:0;bottom:calc(var(--u)*120);text-align:center;font-size:calc(var(--u)*13)}
+#cam .tip span{background:#000c;padding:calc(var(--u)*4) calc(var(--u)*10);border-radius:calc(var(--u)*8)}
+#bSkip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--u)*10);z-index:7;min-height:calc(var(--u)*34);padding:0 calc(var(--u)*18);background:#160f26ee;border:calc(var(--u)*2) solid #fff;border-radius:calc(var(--u)*18);font-size:calc(var(--u)*13);font-weight:700}
+#bCamX{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--u)*30);z-index:7;min-height:calc(var(--u)*44);padding:0 calc(var(--u)*18);background:#160f26ee;border:calc(var(--u)*2) solid #fff;border-radius:calc(var(--u)*22);font-size:calc(var(--u)*14);font-weight:700}
+/* กล่องตัวเลือก มีนับถอยหลัง 2 วินาที */
+#choice{position:absolute;left:calc(var(--u)*18);right:calc(var(--u)*18);top:50%;transform:translateY(-50%);z-index:10;background:#160f26f4;border:calc(var(--u)*2.5) solid #fff;border-radius:calc(var(--u)*10);padding:calc(var(--u)*14);text-align:center}
+#stage.land #choice{left:calc(var(--u)*150);right:calc(var(--u)*150)}
+#choice h4{margin:0 0 calc(var(--u)*6);font-size:calc(var(--u)*17)}
+#choice p{margin:0 0 calc(var(--u)*10);font-size:calc(var(--u)*13);line-height:1.55;color:var(--soft)}
+#cbar{height:calc(var(--u)*4);background:#ffffff22;border-radius:calc(var(--u)*3);overflow:hidden;margin-bottom:calc(var(--u)*10)}
+#cbar i{display:block;height:100%;width:0;background:var(--gold)}
+#copts{display:flex;gap:calc(var(--u)*8)}
+#copts button{flex:1;min-height:calc(var(--u)*46);background:#2a2550;border:calc(var(--u)*2) solid #ffffffcc;border-radius:calc(var(--u)*6);font-size:calc(var(--u)*14.5);font-weight:700;padding:calc(var(--u)*4)}
+#copts button:disabled{opacity:.4;cursor:default}
+/* รูปที่แคปได้ */
+#shot{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-2deg);width:calc(var(--u)*270);z-index:9;background:#f4efe6;color:#241c30;padding:calc(var(--u)*10) calc(var(--u)*10) calc(var(--u)*12);box-shadow:0 calc(var(--u)*8) calc(var(--u)*30) #000c;font-family:system-ui,"Chakra Petch",sans-serif}
+#stage.land #shot{width:calc(var(--u)*250);top:48%}
+#shot canvas{width:100%;display:block;background:#000}
+#shot b{display:block;margin:calc(var(--u)*8) 0 calc(var(--u)*3);font-size:calc(var(--u)*14)}
+#shot p{margin:0;font-size:calc(var(--u)*12.5);line-height:1.55}
+#shot .ok{color:#1d7a4a}#shot .bad{color:#b0203c}
+#shot button{margin-top:calc(var(--u)*10);width:100%;min-height:calc(var(--u)*42);background:#241c30;color:#fff;border:0;border-radius:calc(var(--u)*6);font-size:calc(var(--u)*14);font-weight:700}
+#shot button:disabled{opacity:.4}
+.ov{position:absolute;inset:0;background:#0b0814f2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(var(--u)*22);gap:calc(var(--u)*9);z-index:11;overflow-y:auto}
+.ov h1{margin:0;font-size:calc(var(--u)*28);letter-spacing:.06em;color:#ff8fa3}
+.ov h2{margin:0;font-size:calc(var(--u)*12);color:var(--muted);font-weight:500;letter-spacing:.22em}
+.ov p{margin:0;font-size:calc(var(--u)*13.5);line-height:1.65;color:var(--soft);max-width:calc(var(--u)*320)}
+.ov small{font-size:calc(var(--u)*11.5);color:var(--muted);line-height:1.6;max-width:calc(var(--u)*320)}
+.ov .warn{border:1px solid #ff3b5c88;background:#ff3b5c18;padding:calc(var(--u)*6) calc(var(--u)*10);border-radius:calc(var(--u)*6);color:#ffc0cb}
+.go{min-height:calc(var(--u)*46);min-width:calc(var(--u)*170);background:#2a2550;border:calc(var(--u)*2) solid #ffffffcc;font-size:calc(var(--u)*17);font-weight:700;margin-top:calc(var(--u)*4);flex:none;border-radius:calc(var(--u)*6)}
+.rules{background:#1d1a3a;border:calc(var(--u)*2) solid #f6d98f;border-radius:calc(var(--u)*8);padding:calc(var(--u)*12) calc(var(--u)*14);text-align:left;max-width:calc(var(--u)*320);font-size:calc(var(--u)*13.5);line-height:1.6}
+.rules h3{margin:0 0 calc(var(--u)*6);font-size:calc(var(--u)*15);color:var(--gold);text-align:center;letter-spacing:.1em}
+.rules ol{margin:0;padding-left:calc(var(--u)*20)}
+#sum{display:flex;flex-direction:column;gap:calc(var(--u)*6);width:100%;max-width:calc(var(--u)*330);text-align:left}
+#sum div{background:#ffffff12;border:1px solid #ffffff26;padding:calc(var(--u)*7) calc(var(--u)*10);font-size:calc(var(--u)*12.5);line-height:1.5;color:var(--soft)}
+#sum b{color:var(--gold)}
+#fade{position:absolute;inset:0;background:#000;pointer-events:none;opacity:0;z-index:7;transition:opacity .9s}
+#hurt{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:2;background:radial-gradient(ellipse at 50% 50%,transparent 45%,#ff3b5c99 100%);transition:opacity .35s}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+canvas#gl{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+#vig{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 50%,transparent 40%,#000 115%)}
+#red{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;background:radial-gradient(ellipse at 50% 50%,transparent 38%,#a0001e 110%)}
+#xh{position:absolute;left:50%;top:50%;width:calc(var(--u)*34);height:calc(var(--u)*34);margin:calc(var(--u)*-17) 0 0 calc(var(--u)*-17);z-index:3;pointer-events:none;opacity:.85}
+#xh i{position:absolute;width:calc(var(--u)*9);height:calc(var(--u)*9);border:calc(var(--u)*2) solid #fff}
+#xh i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}#xh i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}#xh i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}#xh i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+#xh b{position:absolute;left:50%;top:50%;width:calc(var(--u)*3);height:calc(var(--u)*3);margin:calc(var(--u)*-1.5) 0 0 calc(var(--u)*-1.5);background:#ff3b5c;border-radius:50%}
+#xh.z{transform:scale(1.5)}
+#bZoom{position:absolute;right:calc(var(--u)*104);bottom:calc(var(--u)*34);width:calc(var(--u)*54);height:calc(var(--u)*54);border-radius:50%;z-index:5;font-size:calc(var(--u)*11.5);font-weight:700;border:calc(var(--u)*2) solid #ffffffcc;background:#160f26cc}
+#bZoom.on{background:#f6d98f;color:#160f26}
+#stage.land #bZoom{right:calc(var(--u)*108);bottom:calc(var(--u)*22)}
+#ann{position:absolute;left:calc(var(--u)*12);right:calc(var(--u)*12);top:calc(var(--u)*62);z-index:3;pointer-events:none;opacity:0;transition:opacity .6s;text-align:center}
+#stage.land #ann{left:calc(var(--u)*150);right:calc(var(--u)*150);top:calc(var(--u)*52)}
+#ann div{display:inline-block;background:#0d0a1ce8;border:1px solid #f6d98f88;border-left:calc(var(--u)*4) solid #f6d98f;padding:calc(var(--u)*6) calc(var(--u)*10);font-size:calc(var(--u)*12.5);line-height:1.5;text-align:left}
+#ann b{color:var(--gold);font-size:calc(var(--u)*10.5);letter-spacing:.12em;display:block}
+#ann.id div{border-color:#ff3b5c88;border-left-color:#ff3b5c}#ann.id b{color:#ff6a80}
+#ann.sys div{border-color:#8fe3ff88;border-left-color:#8fe3ff;background:#071622ec}#ann.sys b{color:#8fe3ff}
+#dlg.sys{border-color:#8fe3ff;background:#071622f2}#dlg.sys #who{color:#8fe3ff}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8}
+#scare{position:absolute;inset:0;background:#000;z-index:12;display:none;align-items:center;justify-content:center;overflow:hidden}
+#scare img{width:118%;max-width:none;image-rendering:auto}#stage.land #scare img{width:auto;height:135%}
+#stage.scare #hud,#stage.scare #bCap,#stage.scare #bZoom,#stage.scare #xh,#stage.scare .top,#stage.scare #ann{visibility:hidden}
+#hint{top:auto;bottom:calc(var(--u)*130)}#stage.land #hint{bottom:calc(var(--u)*90)}
+#bAlb{right:calc(var(--u)*104)}#stage:not(.land) #hud{right:calc(var(--u)*152)}
+#tut{background:#1d1a3a;border:calc(var(--u)*2) solid #f6d98f;border-radius:calc(var(--u)*10);padding:calc(var(--u)*12);width:100%;max-width:calc(var(--u)*340);text-align:left}
+#stage.land #tut{max-width:calc(var(--u)*560);display:grid;grid-template-columns:calc(var(--u)*280) 1fr;column-gap:calc(var(--u)*14);align-items:start}
+#stage.land #tut .th,#stage.land #tut .tr{grid-column:1/3}#stage.land #tutC{grid-row:2/5}
+#tut .th{color:var(--gold);font-size:calc(var(--u)*12);letter-spacing:.15em;margin-bottom:calc(var(--u)*6)}
+#tutC{width:100%;display:block;background:#000;border-radius:calc(var(--u)*6);image-rendering:pixelated}
+#tut h3{margin:calc(var(--u)*8) 0 calc(var(--u)*4);color:#ffd36f;font-size:calc(var(--u)*17)}
+#tut p{margin:0;font-size:calc(var(--u)*13);line-height:1.6;color:var(--soft)}
+#tut .tr{display:flex;gap:calc(var(--u)*8);margin-top:calc(var(--u)*12)}
+#tut .tr button{flex:1;min-height:calc(var(--u)*44);background:#2a2550;border:calc(var(--u)*2) solid #ffffffaa;border-radius:calc(var(--u)*6);font-size:calc(var(--u)*15);font-weight:700}
+#tut .tr .go2{background:#f6d98f;color:#1d1a3a;border-color:#f6d98f}
+#alb{display:grid;grid-template-columns:1fr;gap:calc(var(--u)*6);width:100%;max-width:calc(var(--u)*330)}#stage.land #alb{grid-template-columns:1fr 1fr 1fr;max-width:calc(var(--u)*600)}
+#alb img{width:100%;display:block;border:calc(var(--u)*3) solid #f4efe6;image-rendering:pixelated}
+#phone{position:absolute;inset:0;z-index:9;background:radial-gradient(ellipse at 50% 55%,#1b1438 0%,#000 70%);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#phone .ph{position:relative;width:calc(var(--u)*170);height:calc(var(--u)*320);border-radius:calc(var(--u)*24);border:calc(var(--u)*4) solid #2c2840;background:linear-gradient(#cfd3ff,#9aa2ee);box-shadow:0 0 calc(var(--u)*60) #8d8cff88;overflow:hidden;transition:transform 1.1s cubic-bezier(.6,0,.9,.4),filter 1.1s}
+#phone .cam{position:absolute;top:calc(var(--u)*8);left:50%;width:calc(var(--u)*40);height:calc(var(--u)*8);margin-left:calc(var(--u)*-20);border-radius:calc(var(--u)*6);background:#111}
+#phoneList{position:absolute;inset:calc(var(--u)*26) calc(var(--u)*8) calc(var(--u)*8);display:flex;flex-direction:column;gap:calc(var(--u)*6);overflow:hidden}
+#phoneList .nt{background:#ffffffee;color:#1d1a3a;border-radius:calc(var(--u)*10);padding:calc(var(--u)*7) calc(var(--u)*9);font-size:calc(var(--u)*11.5);font-weight:700;box-shadow:0 calc(var(--u)*2) calc(var(--u)*6) #0003;animation:ntIn .25s ease-out}
+@keyframes ntIn{from{transform:translateY(calc(var(--u)*-20));opacity:0}to{transform:none;opacity:1}}
+#phone.pull .ph{transform:scale(7);filter:brightness(2.2) blur(1px)}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:13;background:#0b0814;font-size:calc(var(--u)*14);color:var(--muted)}
+</style></head><body>
+<div id="wrap"><div id="stage">
+  <canvas id="gl" aria-label="สถานีรถไฟใต้ดินแบบสามมิติ มองผ่านมือถือของเมษ"></canvas>
+  <div id="vig"></div><div id="red"></div>
+  <div id="xh" hidden><i></i><i></i><i></i><i></i><b></b></div>
+  <div id="hud" hidden><div id="hr"><span id="hA"></span><b id="hB"></b></div><div id="tbar"><div id="tfill"></div></div></div>
+  <div id="ann"><div><b id="annW">ประกาศ</b><span id="annT"></span></div></div>
+  <div id="hint" hidden><span></span></div>
+  <div id="joyv" hidden><i></i></div>
+  <button id="bCap" hidden aria-label="แคปสิ่งที่อยู่กลางกรอบ"><i></i>แคป</button>
+  <button id="bZoom" hidden aria-label="ซูม">ซูม</button>
+  <button id="bSkip" hidden>ข้าม ▶</button>
+  <button class="top" id="bPause" aria-label="หยุดเกมชั่วคราว" hidden>II</button>
+  <button class="top" id="bRule" aria-label="ดูวิธีเล่น" hidden>กฎ</button>
+  <button class="top" id="bAlb" aria-label="ดูภาพสถานีตอนปกติ" hidden>ภาพ<br>ปกติ</button>
+  <button class="top" id="bSnd" aria-label="เปิดหรือปิดเสียง">เสียง<br>เปิด</button>
+  <div id="flash"></div>
+  <div id="phone" hidden><div class="ph"><div class="cam"></div><div id="phoneList"></div></div></div>
+  <div id="fade"></div>
+  <div id="scare"><img id="scareI" src="img/scareA.webp" alt=""></div>
+  <div id="choice" hidden><h4 id="cT"></h4><p id="cD"></p><div id="cbar"><i></i></div><div id="copts"></div></div>
+  <div id="shot" hidden><canvas id="shotC" width="320" height="200"></canvas><b id="shotT"></b><p id="shotD"></p><button id="shotB">ไปต่อ</button></div>
+  <div id="talk" hidden><div id="dlg"><div id="who"></div><div id="txt"></div><div id="more">▼ แตะ</div></div></div>
+  <div class="ov" id="oTitle">
+    <h2>THE THING BEHIND THE SCREEN · PART 1</h2><h1>THE LOST STATION</h1>
+    <p>ต้นแบบ 3D · สถานีที่เก็บทุกอย่างที่เราเคยทิ้งไว้<br>มองผ่านจอมือถือ หาสิ่งผิดปกติ แล้วหาทางออกให้ได้</p>
+    <small>ฝั่งซ้ายของจอ: ลากเพื่อเดิน · ฝั่งขวา: ลากเพื่อหันมอง<br>คอม: WASD เดิน · ลากเมาส์เพื่อหันมอง · E แคป · Z ซูม</small>
+    <small class="warn">ด่านนี้มีภาพตกใจ เสียงดัง และไฟกะพริบช้า ๆ</small>
+    <button class="go" id="bStart">เริ่ม</button>
+  </div>
+  <div class="ov" id="oRule" hidden>
+    <div id="tut"><div class="th">วิธีเล่น <span id="tutK"></span></div><canvas id="tutC" width="320" height="180"></canvas><h3 id="tutT"></h3><p id="tutD"></p>
+      <div class="tr"><button id="tutB">ย้อน</button><button id="tutN" class="go2">ถัดไป</button></div></div>
+    <button id="bRuleX" hidden></button>
+  </div>
+  <div class="ov" id="oAlb" hidden><h2>ภาพสถานีตอนปกติ (ถ่ายไว้ตอนสถานีแรก)</h2><div id="alb"></div><small>เวลายังเดินอยู่นะ</small><button class="go" id="bAlbX">กลับไปดูต่อ</button></div>
+  <div class="ov" id="oPause" hidden><h2>หยุดชั่วคราว</h2><button class="go" id="bResume">เล่นต่อ</button></div>
+  <div class="ov" id="oEnd" hidden>
+    <h2>จบ PART 1</h2><h1>THE LOST STATION</h1>
+    <div id="sum"></div>
+    <small>ต่อไป: Part 2 The Feed</small>
+    <button class="go" id="bAgain">เล่นอีกครั้ง</button>
+  </div>
+  <div id="load">กำลังโหลดสถานี...</div>
+</div></div>
+<script>
+/* แสดงปัญหาบนจอ ถ้าเกมโหลดไม่ขึ้น จะได้รู้สาเหตุ */
+(function(){function show(m){var l=document.getElementById('load');if(!l)return;l.hidden=false;l.style.padding='24px';l.style.textAlign='center';l.style.lineHeight='1.6';l.innerHTML='เปิดสถานีไม่สำเร็จ<br><small style="opacity:.8">'+String(m).slice(0,160).replace(/</g,'&lt;')+'</small>';}
+window.__showErr=show;window.addEventListener('error',function(e){show(e.message||'script error');});window.addEventListener('unhandledrejection',function(e){show((e.reason&&e.reason.message)||e.reason);});
+try{var c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))show('อุปกรณ์หรือเบราว์เซอร์นี้ปิด WebGL ไว้ (ใช้แสดงภาพ 3D)');}catch(e){}
+setTimeout(function(){var l=document.getElementById('load');if(l&&!l.hidden&&l.textContent.indexOf('ไม่สำเร็จ')<0)l.innerHTML='ยังโหลดอยู่... ถ้านานเกินไป ลองรีเฟรชหน้านี้';},20000);})();
+</script>
+<script src="bundle.js"></script>
+</body></html>

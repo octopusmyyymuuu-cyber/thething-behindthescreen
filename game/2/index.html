@@ -1,0 +1,145 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>The Feed · Part 2 Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ด่าน 2: เอาตัวรอดจากสายตาฝูงชน มุมมองจากด้านบนเฉียงแบบด่าน 2.5 แต่เป็นโลกเปิดสีชมพูม่วงของด่าน 2 */
+:root{color-scheme:dark;--bg:#07030e;--fg:#f3eef8;--soft:#d6cbe2;--muted:#9a8cae;--mes:#a9b8ff;--red:#ff3b5c;--pink:#ff8fbe;--amber:#ffd06a;--card:#1b1823;--card2:#242130;--line:#ffffff1a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);overflow:hidden;font-family:"Chakra Petch","Leelawadee UI","Thonburi",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#wrap{height:100%;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:360px;height:640px;--u:1px;overflow:hidden;background:#000}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+button{font-family:inherit;color:var(--fg);cursor:pointer}
+button:focus-visible{outline:calc(var(--u)*2) solid var(--amber);outline-offset:calc(var(--u)*2)}
+.top{position:absolute;top:calc(var(--u)*8);width:calc(var(--u)*42);height:calc(var(--u)*42);background:#120a1ccc;border:calc(var(--u)*2) solid #ffffff55;border-radius:calc(var(--u)*6);font-size:calc(var(--u)*12);font-weight:700;padding:0;line-height:1.2;z-index:6}
+#bSnd{right:calc(var(--u)*8)}#bPause{left:calc(var(--u)*8)}
+/* มาตรวัดความสนใจของฝูง */
+#hud{position:absolute;left:calc(var(--u)*58);right:calc(var(--u)*58);top:calc(var(--u)*8);z-index:4;pointer-events:none}
+#stage.land #hud{left:50%;right:auto;width:calc(var(--u)*300);transform:translateX(-50%)}
+#mt{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(var(--u)*9.5);letter-spacing:.12em;font-weight:700;color:var(--muted);margin-bottom:calc(var(--u)*3)}
+#mt b{color:var(--fg);letter-spacing:.04em;font-size:calc(var(--u)*11)}
+#meter{height:calc(var(--u)*10);background:#0d0716d9;border:calc(var(--u)*1.5) solid #ffffff44;border-radius:calc(var(--u)*6);overflow:hidden;position:relative;transition:box-shadow .5s}
+#fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#8a7ad8,#ff8fbe 55%,#ff3b5c);transition:width .15s linear}
+#meter i{position:absolute;top:0;bottom:0;width:1px;background:#ffffff33}
+#meter.hot{box-shadow:0 0 calc(var(--u)*10) #ff3b5caa;border-color:#ff8fbe}
+#zone{position:absolute;left:calc(var(--u)*8);top:calc(var(--u)*56);font-size:calc(var(--u)*9.5);letter-spacing:.14em;color:var(--muted);font-weight:700;z-index:3;pointer-events:none;background:#0b0612aa;padding:calc(var(--u)*3) calc(var(--u)*7);border-radius:calc(var(--u)*8)}
+#goal{position:absolute;left:calc(var(--u)*8);top:calc(var(--u)*76);font-size:calc(var(--u)*10.5);color:var(--soft);z-index:3;pointer-events:none;background:#0b0612aa;padding:calc(var(--u)*3) calc(var(--u)*7);border-radius:calc(var(--u)*8);max-width:calc(var(--u)*240)}
+#stage.land #zone{top:calc(var(--u)*56)}
+/* กระดิ่ง: เตือนก่อนเสียงแจ้งเตือนดัง */
+#bell{position:absolute;left:50%;top:calc(var(--u)*44);transform:translateX(-50%);font-size:calc(var(--u)*12);font-weight:700;color:#1a1020;background:var(--amber);padding:calc(var(--u)*4) calc(var(--u)*10);border-radius:calc(var(--u)*12);z-index:4;pointer-events:none;opacity:0;transition:opacity .25s}
+#bell.on{opacity:1}#bell.ding{background:#fff}
+/* แจ้งเตือนมือถือของเมษ */
+#toasts{position:absolute;right:calc(var(--u)*8);top:calc(var(--u)*100);width:calc(var(--u)*200);display:flex;flex-direction:column;gap:calc(var(--u)*5);z-index:4;pointer-events:none}
+#stage.land #toasts{top:calc(var(--u)*56)}
+.ts{background:#f4f0f8ee;color:#1b1424;border-radius:calc(var(--u)*10);padding:calc(var(--u)*5) calc(var(--u)*8);font-size:calc(var(--u)*10);line-height:1.35;animation:tin .3s ease-out;transition:opacity .5s}
+.ts b{display:block;font-size:calc(var(--u)*8.5);color:#7a6c88;font-weight:700;letter-spacing:.04em}
+.ts.algo{background:#2a1438ee;color:#ffd9ea;border:1px solid #ff8fbe66}.ts.algo b{color:#ff8fbe}
+@keyframes tin{from{opacity:0;transform:translateX(calc(var(--u)*12))}to{opacity:1;transform:none}}
+#banner{position:absolute;left:0;right:0;top:36%;text-align:center;z-index:3;pointer-events:none;opacity:0;transition:opacity 1s}
+#banner h3{margin:0;font-size:calc(var(--u)*12);letter-spacing:.3em;color:var(--pink);font-weight:700}
+#banner h2{margin:calc(var(--u)*4) 0;font-size:calc(var(--u)*26);letter-spacing:.08em;text-shadow:0 0 calc(var(--u)*12) #ff3b5c88}
+#banner p{margin:0 auto;font-size:calc(var(--u)*12.5);color:var(--soft);max-width:calc(var(--u)*290);line-height:1.5}
+#hint{position:absolute;left:calc(var(--u)*12);right:calc(var(--u)*12);bottom:calc(var(--u)*112);text-align:center;font-size:calc(var(--u)*12.5);color:#ffe9a8;text-shadow:0 0 calc(var(--u)*5) #000,0 0 calc(var(--u)*2) #000;pointer-events:none;z-index:3;transition:opacity .5s;line-height:1.5}
+#stage.land #hint{bottom:calc(var(--u)*16);left:calc(var(--u)*110);right:calc(var(--u)*110)}
+#bAct{position:absolute;right:calc(var(--u)*14);bottom:calc(var(--u)*24);width:calc(var(--u)*74);height:calc(var(--u)*74);border-radius:50%;background:#1a0f26d9;border:calc(var(--u)*2) solid #ffffffbb;font-size:calc(var(--u)*15);font-weight:700;z-index:4}
+#joyv{position:absolute;width:calc(var(--u)*76);height:calc(var(--u)*76);margin:calc(var(--u)*-38) 0 0 calc(var(--u)*-38);border-radius:50%;border:calc(var(--u)*2) solid #ffffff44;z-index:3;pointer-events:none}
+#joyv i{position:absolute;left:50%;top:50%;width:calc(var(--u)*30);height:calc(var(--u)*30);margin:calc(var(--u)*-15) 0 0 calc(var(--u)*-15);border-radius:50%;background:#ffffff40}
+/* กล่องข้อความ */
+#talk{position:absolute;left:calc(var(--u)*10);right:calc(var(--u)*10);bottom:calc(var(--u)*14);z-index:6}
+#stage.land #talk{left:calc(var(--u)*80);right:calc(var(--u)*80)}
+#dlg{background:#0d0814f2;border:calc(var(--u)*3) solid #fff;padding:calc(var(--u)*9) calc(var(--u)*12) calc(var(--u)*16);min-height:calc(var(--u)*78);position:relative}
+#dlg.mes{border-color:var(--mes)}#dlg.mes #who{color:var(--mes)}
+#dlg.id{border-color:var(--red);background:#16060cf2}#dlg.id #who{color:var(--red)}
+#dlg.sh{border-color:#c9bde0}#dlg.sh #who{color:#c9bde0}
+#who{font-size:calc(var(--u)*12.5);font-weight:700;letter-spacing:.1em;margin-bottom:calc(var(--u)*3)}
+#txt{font-size:calc(var(--u)*16);line-height:1.5;font-weight:500;min-height:1.5em}
+#more{position:absolute;right:calc(var(--u)*10);bottom:calc(var(--u)*3);font-size:calc(var(--u)*11.5);opacity:.65}
+/* หน้าโพสต์ (หน้าตาฟีดทั่วไป ไม่ใช่แอปจริง ไม่มีโลโก้) */
+#post{position:absolute;inset:0;z-index:5;background:#07030ecc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*8);padding:calc(var(--u)*56) calc(var(--u)*12) calc(var(--u)*12)}
+#stage.land #post{flex-direction:row;padding:calc(var(--u)*10) calc(var(--u)*58);gap:calc(var(--u)*12)}
+.pc{width:100%;max-width:calc(var(--u)*330);min-height:calc(var(--u)*290);background:var(--card);border-radius:calc(var(--u)*14);overflow:hidden;font-family:system-ui,"Chakra Petch",sans-serif;flex:0 1 auto;min-height:0;display:flex;flex-direction:column;box-shadow:0 0 calc(var(--u)*30) #000}
+#stage.land .pc{width:calc(var(--u)*290);max-height:calc(var(--u)*340);min-height:0}
+.pbar{display:flex;justify-content:space-between;align-items:center;padding:calc(var(--u)*6) calc(var(--u)*10);background:#14111b;font-size:calc(var(--u)*9.5);color:var(--muted);letter-spacing:.06em;flex:none}
+.pbar b{color:var(--fg);font-size:calc(var(--u)*10.5);letter-spacing:.1em}
+.pbar .on{color:#5be38a;border:1px solid #5be38a66;border-radius:calc(var(--u)*8);padding:0 calc(var(--u)*6)}
+.pscroll{overflow-y:auto;flex:1;min-height:0}
+.ph{display:flex;align-items:center;gap:calc(var(--u)*8);padding:calc(var(--u)*8) calc(var(--u)*10) calc(var(--u)*5)}
+.ph .av{width:calc(var(--u)*28);height:calc(var(--u)*28);border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*12);font-weight:700;color:#fff}
+.ph b{display:block;font-size:calc(var(--u)*12)}.ph small{font-size:calc(var(--u)*9.5);color:var(--muted)}
+.ph .dots{margin-left:auto;color:var(--muted);letter-spacing:.1em}
+.ptag{margin:0 calc(var(--u)*10) calc(var(--u)*5);font-size:calc(var(--u)*9);display:inline-block;padding:calc(var(--u)*1) calc(var(--u)*7);border-radius:calc(var(--u)*8);background:#ff3b5c26;color:#ff9aa8;align-self:flex-start}
+.ptag.algo{background:#ff8fbe22;color:#ffb6d6}
+.pimg{margin:0 calc(var(--u)*10);border-radius:calc(var(--u)*10);overflow:hidden;position:relative;background:#000}
+.pimg canvas{display:block;width:100%;height:auto}
+.pimg.tx{background:var(--card2);padding:calc(var(--u)*12)}
+.pimg.tx h4{margin:0 0 calc(var(--u)*4);font-size:calc(var(--u)*15)}.pimg.tx p{margin:0;font-size:calc(var(--u)*11);color:var(--soft)}
+.pcap{padding:calc(var(--u)*7) calc(var(--u)*10) calc(var(--u)*3);font-size:calc(var(--u)*12.5);line-height:1.45;font-weight:600}
+.pst{padding:calc(var(--u)*2) calc(var(--u)*10) calc(var(--u)*7);font-size:calc(var(--u)*10);color:var(--muted);display:flex;gap:calc(var(--u)*12)}
+.pst .h{color:#ff7a96}
+.pcm{border-top:1px solid var(--line);padding:calc(var(--u)*6) calc(var(--u)*10) calc(var(--u)*8);display:flex;flex-direction:column;gap:calc(var(--u)*4);font-size:calc(var(--u)*10.5);line-height:1.35}
+.pcm div{animation:tin .3s ease-out}.pcm b{color:#e9e2f2;margin-right:calc(var(--u)*4)}
+.pcm .harsh{color:#ffb0bd}.pcm .push{color:#bfe6c8}
+.draft{margin:calc(var(--u)*2) calc(var(--u)*10) calc(var(--u)*10);display:flex;align-items:center;gap:calc(var(--u)*6);background:#100d16;border:1px solid #ffffff33;border-radius:calc(var(--u)*16);padding:calc(var(--u)*5) calc(var(--u)*10);font-size:calc(var(--u)*10.5)}
+.draft span{color:var(--muted);font-size:calc(var(--u)*8.5);white-space:nowrap}.draft em{font-style:normal;flex:1;color:var(--soft)}
+.live{position:absolute;left:calc(var(--u)*8);top:calc(var(--u)*8);background:#ff3b5c;color:#fff;font-size:calc(var(--u)*9);font-weight:700;padding:0 calc(var(--u)*5);border-radius:calc(var(--u)*3)}
+.lchat{position:absolute;left:calc(var(--u)*6);right:calc(var(--u)*40);bottom:calc(var(--u)*6);display:flex;flex-direction:column;gap:calc(var(--u)*2);font-size:calc(var(--u)*9.5);color:#fff;text-shadow:0 1px 2px #000}
+.lchat div{animation:tin .25s ease-out}.lchat b{color:#ffd06a;margin-right:calc(var(--u)*3)}
+.pq{width:100%;max-width:calc(var(--u)*330);display:flex;flex-direction:column;gap:calc(var(--u)*5);flex:0 1 auto;min-height:0;overflow-y:auto;padding:calc(var(--u)*2)}
+#stage.land .pq{width:calc(var(--u)*220);max-height:100%}
+.pq .q{font-size:calc(var(--u)*13.5);font-weight:700;text-align:center;line-height:1.45;text-shadow:0 0 calc(var(--u)*4) #000}
+.pq .q small{display:block;font-size:calc(var(--u)*10);color:var(--muted);font-weight:500;letter-spacing:.1em}
+.pq button{flex:none;min-height:calc(var(--u)*38);background:#160e20f2;border:calc(var(--u)*2) solid #ffffffbb;font-size:calc(var(--u)*12.5);font-weight:700;line-height:1.35;padding:calc(var(--u)*5) calc(var(--u)*10);border-radius:calc(var(--u)*4)}
+.pq button:active{background:#2c2040}
+.pq .res{background:#0d0814f0;border:calc(var(--u)*1.5) solid #ffffff55;padding:calc(var(--u)*9) calc(var(--u)*11);font-size:calc(var(--u)*12.5);line-height:1.55;color:var(--soft)}
+.pq .res b{color:var(--fg)}.pq .res .up{color:#ff9aa8}.pq .res .dn{color:#a9e0b8}
+/* หน้าจอเริ่ม/จบ/หยุด */
+.ov{position:absolute;inset:0;background:#07030ef2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(var(--u)*22);gap:calc(var(--u)*9);z-index:7;overflow-y:auto}
+.ov h1{margin:0;font-size:calc(var(--u)*25);letter-spacing:.05em;color:var(--pink)}
+.ov h2{margin:0;font-size:calc(var(--u)*12);color:var(--muted);font-weight:500;letter-spacing:.22em}
+.ov p{margin:0;font-size:calc(var(--u)*13.5);line-height:1.65;color:var(--soft);max-width:calc(var(--u)*320)}
+.ov small{font-size:calc(var(--u)*11.5);color:var(--muted);line-height:1.6;max-width:calc(var(--u)*320)}
+.go{min-height:calc(var(--u)*46);min-width:calc(var(--u)*170);background:#160e20;border:calc(var(--u)*2) solid #ffffffcc;font-size:calc(var(--u)*17);font-weight:700;margin-top:calc(var(--u)*4);flex:none}
+#sum{display:flex;flex-direction:column;gap:calc(var(--u)*6);width:100%;max-width:calc(var(--u)*340);text-align:left}
+#sum div{background:#ffffff0d;border:1px solid #ffffff1f;padding:calc(var(--u)*7) calc(var(--u)*10);font-size:calc(var(--u)*12);line-height:1.5;color:var(--soft)}
+#sum b{color:#ffe9a8}
+#fade{position:absolute;inset:0;background:#000;pointer-events:none;opacity:0;z-index:5;transition:opacity .9s}
+#redv{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:2;background:radial-gradient(ellipse at 50% 50%,transparent 35%,#6a0018cc 100%);transition:opacity .6s}
+#tag{position:absolute;left:0;right:0;top:30%;text-align:center;font-size:calc(var(--u)*12);letter-spacing:.14em;color:var(--red);opacity:0;pointer-events:none;z-index:4;font-weight:700;text-shadow:0 0 calc(var(--u)*8) #ff3b5caa;transition:opacity 1s}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="wrap"><div id="stage">
+  <canvas id="c" aria-label="ลานกว้างที่เต็มไปด้วยฝูงแกะและจอโพสต์ขนาดใหญ่ มองจากด้านบน"></canvas>
+  <div id="redv"></div>
+  <div id="hud" hidden><div id="mt"><span>CROWD ATTENTION</span><b id="mlab">ไม่มีใครสนใจ</b></div><div id="meter"><div id="fill"></div><i style="left:30%"></i><i style="left:60%"></i><i style="left:85%"></i></div></div>
+  <div id="zone" hidden></div><div id="goal" hidden></div>
+  <div id="bell">🔔 กำลังจะมีเสียงแจ้งเตือน</div>
+  <div id="toasts"></div>
+  <div id="banner"><h3 id="bnA"></h3><h2 id="bnB"></h2><p id="bnC"></p></div>
+  <div id="tag"></div>
+  <div id="hint" hidden></div>
+  <div id="joyv" hidden><i></i></div>
+  <button id="bAct" hidden>อ่าน</button>
+  <button class="top" id="bPause" aria-label="หยุดเกมชั่วคราว" hidden>II</button>
+  <button class="top" id="bSnd" aria-label="เปิดหรือปิดเสียง">เสียง<br>เปิด</button>
+  <div id="post" hidden></div>
+  <div id="fade"></div>
+  <div id="talk" hidden><div id="dlg"><div id="who"></div><div id="txt"></div><div id="more">▼ แตะ</div></div></div>
+  <div class="ov" id="oTitle">
+    <h2>THE THING BEHIND THE SCREEN · PART 2</h2><h1>THE FEED</h1>
+    <p>เมษหลงเข้ามาในลานฟีดของฝูงแกะ<br>ต้องเดินผ่านไปให้ได้โดยไม่ให้ฝูงหันมาสนใจจนเกินไป</p>
+    <small>ลากนิ้วเพื่อเดิน · เข้าใกล้จอแล้วกด อ่าน<br>คอม: WASD หรือลูกศร · E หรือ Space เพื่ออ่าน<br>ตอนอ่านโพสต์เวลาหยุดเดิน อ่านได้นานเท่าที่ต้องการ</small>
+    <button class="go" id="bStart">เริ่ม</button>
+  </div>
+  <div class="ov" id="oPause" hidden><h2>หยุดชั่วคราว</h2><button class="go" id="bResume">เล่นต่อ</button></div>
+  <div class="ov" id="oEnd" hidden>
+    <h2>จบ PART 2</h2><h1>THE FEED</h1>
+    <div id="sum"></div>
+    <small>ต่อไป: Part 2.5 ห้องหลังหน้าจอ</small>
+    <button class="go" id="bAgain">เล่นอีกครั้ง</button>
+  </div>
+</div></div>
+<script src="game.js"></script>
+</body></html>
