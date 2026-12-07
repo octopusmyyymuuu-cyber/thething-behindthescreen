@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="author" content="Dreaming sheep">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>คุยกับเมษ · Reflection Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, close, a late-evening talk after the game
+   IDEA: a visual-novel screen from the game itself — portrait above, dialogue box below
+   PICTURE: เมษ's own painted layers, breathing, blinking, talking in sync with his voice
+   COLOUR and TYPE: the painting's dusk sky; game dialogue box (black, white border); Chakra Petch like the game
+   LAYOUT: one 9:16 stage centred on any screen, controls tucked in the corners */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#07070c;color:#fff;overflow:hidden;font-family:"Chakra Petch",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+body{display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:min(100vw,calc(100dvh*9/16));aspect-ratio:9/16;overflow:hidden;background:#1b2a3d;--u:calc(min(100vw,calc(100dvh*9/16))/360)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+button{font-family:inherit;color:#fff;cursor:pointer}
+.ic{position:absolute;top:calc(var(--u)*10);width:calc(var(--u)*44);height:calc(var(--u)*44);border-radius:calc(var(--u)*8);background:#000a;border:calc(var(--u)*2) solid #fff8;display:grid;place-items:center;padding:0}
+.ic svg{width:calc(var(--u)*18);height:calc(var(--u)*18)}
+#bPlay{left:calc(var(--u)*10)}#bRe{right:calc(var(--u)*10)}
+.ic:focus-visible,#start:focus-visible{outline:3px solid #9fb2ff;outline-offset:2px}
+#bar{position:absolute;left:calc(var(--u)*64);right:calc(var(--u)*64);top:calc(var(--u)*29);height:calc(var(--u)*6);border-radius:9px;background:#0007;cursor:pointer}
+#bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:9px;background:#9fb2ff}
+#dlg{position:absolute;left:calc(var(--u)*12);right:calc(var(--u)*12);bottom:calc(var(--u)*14);min-height:calc(var(--u)*150);background:#000000d9;border:calc(var(--u)*3) solid #fff;border-radius:calc(var(--u)*6);padding:calc(var(--u)*11) calc(var(--u)*15) calc(var(--u)*16);transition:opacity .4s}
+#who{font-size:calc(var(--u)*15);font-weight:700;letter-spacing:.06em;color:#9fb2ff;margin-bottom:calc(var(--u)*4)}
+#txt{font-size:calc(var(--u)*19);line-height:1.6;font-weight:500;min-height:calc(var(--u)*92);text-wrap:pretty}
+#txt.q{color:#ffe07a}
+#cur{display:inline-block;width:calc(var(--u)*8);height:calc(var(--u)*8);margin-left:calc(var(--u)*4);border-right:calc(var(--u)*2.5) solid #fff;border-bottom:calc(var(--u)*2.5) solid #fff;transform:rotate(45deg);animation:b 1s infinite;opacity:0}
+@keyframes b{50%{transform:rotate(45deg) translate(2px,2px)}}
+#ch{position:absolute;left:calc(var(--u)*16);right:calc(var(--u)*16);bottom:calc(var(--u)*176);display:flex;flex-direction:column;gap:calc(var(--u)*8)}
+#ch button{display:flex;gap:calc(var(--u)*10);align-items:flex-start;text-align:left;width:100%;min-height:calc(var(--u)*44);background:#000000e0;border:calc(var(--u)*2.5) solid #fff;border-radius:calc(var(--u)*6);padding:calc(var(--u)*9) calc(var(--u)*12);font-size:calc(var(--u)*16);line-height:1.45;font-weight:500;opacity:0;transform:translateY(calc(var(--u)*8));animation:in .35s forwards}
+#ch button b{flex:none;color:#ffe07a;font-weight:700}
+#ch button:hover,#ch button:focus-visible{background:#2a2f55;outline:none;border-color:#ffe07a}
+@keyframes in{to{opacity:1;transform:none}}
+#start{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:calc(var(--u)*12);background:linear-gradient(#0000 30%,#000c 75%);border:0;width:100%;padding:0}
+#start b{font-size:calc(var(--u)*24);font-weight:700}
+#start span{font-size:calc(var(--u)*15);color:#d9dcff;border:calc(var(--u)*2) solid #fff;border-radius:calc(var(--u)*6);padding:calc(var(--u)*10) calc(var(--u)*20);background:#000b}
+#start small{font-size:calc(var(--u)*13);color:#c7c9d9}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){#cur{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="940" height="1671" aria-label="เมษกำลังพูด"></canvas>
+  <button class="ic hide" id="bPlay" aria-label="หยุดชั่วคราว"><svg viewBox="0 0 24 24" fill="#fff"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg></button>
+  <div id="bar" class="hide" role="slider" aria-label="ตำแหน่งเสียง" tabindex="0"><i></i></div>
+  <button class="ic hide" id="bRe" aria-label="เริ่มใหม่"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+  <div id="ch" class="hide" role="group" aria-label="เลือกคำตอบ"></div>
+  <div id="dlg" class="hide"><div id="who">เมษ</div><div id="txt"></div></div>
+  <button id="start"><b>หลังจบเกม…</b><span id="sLbl">กำลังโหลด…</span><small>เปิดเสียงด้วยนะ</small></button>
+</div>
+<script>
+{
+'use strict';
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const W=940,H=1671,TAU=Math.PI*2,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const voice=new Audio('voice.mp3'),music=new Audio('music.mp3'),react=new Audio();
+for(const a of[voice,music,react])a.preload='auto';
+let M,IMG={},LS,TL,RX,started=false;
+
+/* ---------------- questions (pause points are where the next line begins) ---------------- */
+const Q=[
+ {at:10.22,q:'ตอนจบที่นายได้ เป็นแบบที่นายคาดไว้หรือเปล่า?',o:['ใช่','ไม่ใช่','ไม่แน่ใจ'],r:[1,2,3]},
+ {at:164.82,q:'ถ้ามีเพื่อนส่งภาพที่ใช้ล้อเลียนคนอื่นมาให้นาย นายจะทำยังไงกับภาพนั้น?',
+  o:['ขำ แล้วส่งต่อให้เพื่อนอีกกลุ่ม สายเม้าท์ฉ่ำอยู่แล้ว','ขำในแชต แต่ไม่ส่งต่อ','อ่านแล้วเฉย ๆ ไม่ตอบอะไร','บอกเพื่อนว่าอย่าส่งต่อเลย'],r:[4,5,6,7]},
+ {at:173.10,q:'แถมคนที่เริ่มล้อยังเป็นเพื่อนสนิทของนายอีกล่ะ? นายจะทำยังไง?',
+  o:['หัวเราะตามไป จะได้ไม่เสียบรรยากาศ','ไม่เล่นด้วย แต่ก็ไม่พูดอะไร','เปลี่ยนเรื่องคุย หรือบอกเพื่อนเบา ๆ ว่าพอเถอะ','หลังไมค์ไปถามคนที่โดนล้อว่าโอเคไหม ใจเขาใจเรา'],r:[8,9,10,11]},
+ {at:203.09,q:'ถ้านายถูกคุกคาม หรือมีคนเอารูปไปเผยแพร่โดยไม่ได้รับอนุญาต นายจะเริ่มจัดการจากตรงไหน?',
+  o:['สู้กลับให้มันรู้เรื่องไปเลย สายเลือดชาวบ้านบางระจันมันเข้มข้นอยู่แล้ว!','ปิดแจ้งเตือน แล้วภาวนาให้เรื่องหาย','แคปเก็บหลักฐาน แล้วบล็อกหรือรายงาน','เล่าให้คนที่ไว้ใจฟังก่อน ขอเรียกกำลังเสริมก่อนเลย'],r:[12,13,14,15]}];
+let mode='idle',qi=-1,done=new Set(),clip=null,picked=[];
+
+/* ---------------- loading ---------------- */
+Promise.all(['layers.json','lipsync.json','timeline.json','reactions.json'].map(f=>fetch(f).then(r=>r.json()))).then(([m,l,t,r])=>{
+  M=m;LS=l;TL=t;RX=r;const ids=Object.keys(M);let left=ids.length;
+  for(const id of ids){const im=new Image();im.onload=()=>{IMG[id]=im;$('sLbl').textContent='กำลังโหลด… '+Math.round(100*(1-(--left)/ids.length))+'%';if(!left)ready();};im.src='L/'+String(id).padStart(2,'0')+'.webp';}
+});
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+let BODY,EYE,EX=345,EY=398,seg=null;
+const graph=s=>seg?[...seg.segment(s)].map(x=>x.segment):[...s];
+function ready(){
+  BODY=mk(W,H-368);const b=BODY.getContext('2d');
+  for(const id of [15,16,18,19,20,21,22,24,25]){const m=M[id];b.drawImage(IMG[id],m.x,m.y-368);}
+  EYE=mk(275,150);
+  try{seg=new Intl.Segmenter('th',{granularity:'grapheme'});}catch(e){}
+  for(const L of TL.lines)L.g=graph(L[2]);
+  for(const c of RX){c.g=graph(c.text);c.ev=c.mood.map(([f,k,d])=>({t:f*c.dur,k,d}));}
+  EV=buildEmo(TL.tags);EV.push({t:291.2,k:'warm',d:20});
+  $('sLbl').textContent='แตะเพื่อเริ่มคุยกับเมษ';$('start').dataset.ok=1;
+  requestAnimationFrame(loop);
+}
+
+/* ---------------- audio graph: separate gains so music can duck under the voice ---------------- */
+let AC=null,gV,gM,gR;
+function initAudio(){
+  try{AC=new (window.AudioContext||window.webkitAudioContext)();
+    const hook=(el,v)=>{const g=AC.createGain();g.gain.value=v;AC.createMediaElementSource(el).connect(g).connect(AC.destination);return g;};
+    gV=hook(voice,1);gM=hook(music,.2);gR=hook(react,1);}catch(e){AC=null;}
+}
+let mFade=1,mFadeT=1;
+const musicLevel=t=>{const P=[[0,.19],[238,.19],[248,.15],[275,.15],[280,.19],[286,.19],[292,.15],[400,.2]];
+  for(let i=1;i<P.length;i++)if(t<P[i][0]){const[a,x]=P[i-1],[b,y]=P[i];return x+(y-x)*(t-a)/(b-a);}return .2;};
+function setMusic(t,env,dt){
+  mFade+=(mFadeT-mFade)*Math.min(1,dt*7);
+  const depth=t<242.9?.68:.45,v=Math.max(0,musicLevel(t)*(1-depth*env)*mFade*1.15);
+  if(AC)gM.gain.setTargetAtTime(v,AC.currentTime,.04);else music.volume=Math.min(1,v);
+}
+function resyncMusic(t){mFadeT=0;setTimeout(()=>{try{music.currentTime=t;}catch(e){}mFadeT=1;if(music.paused&&started)music.play().catch(()=>{});},450);}
+
+/* ---------------- emotion events ---------------- */
+let EV=[];
+function buildEmo(tags){
+  const D={chuckles:['laugh',2.4],chuckling:['laugh',2.4],happy:['happy',6],encourage:['happy',3.5],sad:['sad',6],
+    thoughtful:['think',5],softly:['think',4],sighs:['sigh',2.6],'clears throat':['nod',.8],'soft emotional':['warm',5],whispering:['warm',7]};
+  const out=[];for(const [t,k] of tags){const d=D[k];if(d)out.push({t,k:d[0],d:d[1]});}return out;
+}
+const bell=(x,a,d)=>x<a||x>a+d?0:Math.sin(Math.PI*Math.min(1,(x-a)/Math.min(.35,d/3)))*(x>a+d-.5?Math.max(0,(a+d-x)/.5):1);
+function emoAt(t,list){
+  const e={smile:0,sad:0,worry:0,squint:0,down:0,sigh:0,nod:0};
+  for(const v of list){if(t<v.t-.2||t>v.t+v.d+.6)continue;const w=Math.min(1,Math.max(0,(t-v.t+.2)/.4))*Math.min(1,Math.max(0,(v.t+v.d+.6-t)/.6));
+    if(v.k==='laugh'){e.smile=Math.max(e.smile,w);e.squint=Math.max(e.squint,w);}
+    else if(v.k==='happy'){e.smile=Math.max(e.smile,w);e.squint=Math.max(e.squint,.45*w);}
+    else if(v.k==='sad'){e.sad=Math.max(e.sad,w);e.worry=Math.max(e.worry,w);e.down=Math.max(e.down,.6*w);}
+    else if(v.k==='think'){e.worry=Math.max(e.worry,.55*w);e.down=Math.max(e.down,w);}
+    else if(v.k==='warm'){e.smile=Math.max(e.smile,.8*w);e.worry=Math.max(e.worry,.35*w);e.squint=Math.max(e.squint,.35*w);}
+    else if(v.k==='sigh'){e.sigh=Math.max(e.sigh,bell(t,v.t,1.3));e.worry=Math.max(e.worry,.6*w);e.down=Math.max(e.down,.5*w);}
+    else if(v.k==='nod'){e.nod=Math.max(e.nod,bell(t,v.t,.8));}}
+  return e;
+}
+
+/* ---------------- animation state ---------------- */
+const S={smile:0,sad:0,worry:0,squint:0,down:0,sigh:0,nod:0};
+let gaze={x:0,y:0},gT={x:0,y:0},nextGaze=1,blinkT=-1,nextBlink=2,dbl=false;
+let mouthCur='0',mouthPrev='0',mouthA=1,envF=0,envS=0,hairP=0,hairV=0,lastNow=0;
+const MOUTH={'1':41,'2':42,'3':45,'4':46,o:43,O:44};
+const BLINK=[[0,0],[.03,1],[.055,2],[.08,3],[.1,4],[.17,4],[.21,3],[.25,2],[.29,1],[.33,0]];
+function blinkLevel(dt){if(blinkT<0)return 0;let i=0;while(i<BLINK.length-1&&BLINK[i+1][0]<=dt)i++;if(i>=BLINK.length-1)return-1;const[a,x]=BLINK[i],[b,y]=BLINK[i+1];return x+(y-x)*(dt-a)/(b-a);}
+function draw(id,dx=0,dy=0,alpha=1,op='source-over'){const m=M[id];if(alpha<=0.004)return;ctx.globalAlpha=alpha;ctx.globalCompositeOperation=op;ctx.drawImage(IMG[id],m.x+dx,m.y+dy);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
+const HAIR=[[28,{root:'top',amp:4.2,freq:.36,ph:.4}],[29,{root:'bottom',amp:8.5,freq:.42,ph:1.1,n:18}],[30,{root:'bottom',amp:6.5,freq:.5,ph:2.2,n:12}],
+  [31,{root:'top',amp:6,freq:.39,ph:2.8,n:18}],[32,{root:'top',amp:4.4,freq:.31,ph:.9,start:.28,n:36,lag:.8}],[33,{root:'bottom',amp:2.6,freq:.28,ph:3.3,n:24,lag:.6}],
+  [34,{root:'bottom',amp:7.5,freq:.47,ph:4.1,n:12}],[35,{root:'top',amp:6.8,freq:.37,ph:5.2,n:20}],[36,{root:'top',amp:6.4,freq:.4,ph:.2,n:18}]];
+const gust=now=>.75+.45*Math.max(0,Math.sin(TAU*now/11.3))*Math.sin(TAU*now/4.7+1)**2;
+function warp(id,o,now,lag){
+  const m=M[id],im=IMG[id],n=o.n||24,sh=Math.ceil(m.h/n);
+  for(let j=0;j<n;j++){const sy=j*sh;if(sy>=m.h)break;const hh=Math.min(sh+1,m.h-sy);
+    let f=(sy+hh/2)/m.h;if(o.root==='bottom')f=1-f;f=Math.max(0,(f-(o.start||0))/(1-(o.start||0)));const w=Math.pow(f,1.5);
+    const dx=w*(o.amp*gust(now)*(Math.sin(TAU*o.freq*now+o.ph-2.2*f)+.4*Math.sin(TAU*o.freq*2.3*now+o.ph*1.7-3*f)+.15*Math.sin(TAU*o.freq*4.1*now+o.ph))+lag*1.6*(o.lag||1));
+    ctx.drawImage(im,0,sy,m.w,hh,m.x+dx,m.y+sy,m.w,hh);}
+}
+
+/* ---------------- flow: main voice -> question -> reaction -> back ---------------- */
+function askAt(i){
+  mode='choice';qi=i;voice.pause();const q=Q[i];
+  setText(q.q,true);
+  const box=$('ch');box.innerHTML='';box.classList.remove('hide');
+  q.o.forEach((o,k)=>{const b=document.createElement('button');b.style.animationDelay=(k*.08)+'s';
+    const l=document.createElement('b');l.textContent=q.o.length===3?'›':'ABCD'[k];const sp=document.createElement('span');sp.textContent=o;b.append(l,sp);
+    b.addEventListener('click',()=>choose(k));box.append(b);});
+  setTimeout(()=>{const f=box.querySelector('button');if(f)f.focus({preventScroll:true});},50);
+}
+function choose(k){
+  const q=Q[qi];picked[qi]=k;done.add(qi);$('ch').classList.add('hide');
+  clip=RX[q.r[k]-1];mode='react';react.src='R/r'+String(q.r[k]).padStart(2,'0')+'.mp3';react.currentTime=0;react.play().catch(()=>{});
+}
+react.addEventListener('ended',()=>{if(mode!=='react')return;mode='main';clip=null;setTimeout(()=>{voice.currentTime=Q[qi].at;voice.play().catch(()=>{});resyncMusic(Q[qi].at);},450);});
+let shown='';
+function setText(s,isQ){const tx=$('txt');if(shown!==s){shown=s;tx.textContent=s;}tx.classList.toggle('q',!!isQ);}
+
+function loop(nowMs){
+  const virt=window.__VT!=null;
+  const now=nowMs/1000,dt=Math.min(.05,now-(lastNow||now));lastNow=now;
+  const k=RM?.35:1;
+  // which voice is "live"
+  let t=0,codes=null,envs=null,evList=EV,speaking=false;
+  if(mode==='react'&&clip){t=react.currentTime;codes=clip.mouth;envs=clip.env;evList=clip.ev;speaking=!react.paused;}
+  else if(started){t=virt?window.__VT:voice.currentTime;codes=LS.mouth;envs=LS.env;speaking=virt||(mode==='main'&&!voice.paused);}
+  if(!virt&&mode==='main'&&!voice.paused){for(let i=0;i<Q.length;i++)if(!done.has(i)&&t>=Q[i].at&&t<Q[i].at+1.5){askAt(i);break;}}
+  const fi=Math.floor(t*60);
+  const E=started?emoAt(t,evList):{smile:.25,sad:0,worry:0,squint:0,down:0,sigh:0,nod:0};
+  if(mode==='choice'){E.worry=Math.max(E.worry,.25);E.smile=Math.max(E.smile,.5);}
+  for(const key in S)S[key]+=(E[key]-S[key])*Math.min(1,dt*6);
+  const env=speaking&&codes&&fi<envs.length?(+envs[fi])/9:0;
+  envF+=(env-envF)*Math.min(1,dt*18);envS+=(env-envS)*Math.min(1,dt*2);
+  if(started&&!virt)setMusic(mode==='react'||mode==='choice'?(Q[qi]?Q[qi].at:voice.currentTime):voice.currentTime,envF,dt);
+  if(started&&(mode==='choice'||mode==='react')&&Q[qi]&&music.currentTime>Q[qi].at+30){try{music.currentTime-=30;}catch(e){}}
+  // breathing + head
+  const br=Math.sin(TAU*now/3.9),sy=1+.0045*br*k,sx=1-.0012*br*k;
+  let hx=1.6*Math.sin(TAU*now/8.3)*k,hy=-971*(sy-1)+Math.max(0,envF-envS)*5+S.sigh*7+S.nod*4+S.down*3;
+  let rot=(.006*Math.sin(TAU*now/6.4)+.004*envS*Math.sin(TAU*now/1.7)-.004*S.down+.003*S.sigh)*k;
+  if(mode==='choice')rot+=.01*Math.sin(TAU*now/5)*k;
+  const topX=hx+300*Math.sin(rot);hairV+=((topX-hairP)*42-hairV*5.5)*dt;hairP+=hairV*dt;const lag=Math.max(-12,Math.min(12,hairP-topX));
+  if(now>nextGaze){gT={x:(Math.random()*2-1)*3.2,y:(Math.random()*2-1)*1.3};nextGaze=now+1.2+Math.random()*2.6;}
+  const gx=gT.x-3*S.down,gy=gT.y+2.2*S.down;gaze.x+=(gx-gaze.x)*Math.min(1,dt*14);gaze.y+=(gy-gaze.y)*Math.min(1,dt*14);
+  if(blinkT<0&&now>nextBlink){blinkT=now;}
+  let bl=blinkT>=0?blinkLevel(now-blinkT):0;
+  if(bl<0){blinkT=-1;bl=0;if(!dbl&&Math.random()<.18){dbl=true;nextBlink=now+.12;}else{dbl=false;nextBlink=now+2+Math.random()*3.8;}}
+  const lid=Math.min(4,Math.max(bl,S.squint*1.15,S.sigh*3.2,S.sad*.5));
+  let code=speaking&&codes&&fi<codes.length?codes[fi]:'0';
+  if(code!==mouthCur){mouthPrev=mouthCur;mouthCur=code;mouthA=0;}
+  mouthA=Math.min(1,mouthA+dt/.055);
+
+  // ---------- render ----------
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';
+  draw(1);
+  const body=()=>{ctx.setTransform(1,0,0,1,0,0);ctx.translate(470,H);ctx.scale(sx,sy);ctx.translate(-470,-H);};
+  const head=()=>{ctx.setTransform(1,0,0,1,0,0);ctx.translate(470+hx,700+hy);ctx.rotate(rot);ctx.translate(-470,-700);};
+  body();draw(3);
+  head();draw(4);draw(5,0,0,1,'multiply');draw(6);
+  const e=EYE.getContext('2d');e.clearRect(0,0,275,150);
+  const ed=(id,dx=0,dy=0,a=1)=>{if(a<=.004)return;const m=M[id];e.globalAlpha=a;e.drawImage(IMG[id],m.x-EX+dx,m.y-EY+dy);e.globalAlpha=1;};
+  ed(7);e.globalCompositeOperation='source-atop';ed(8,gaze.x,gaze.y);ed(9,gaze.x,gaze.y);e.globalCompositeOperation='source-over';
+  const lo=Math.floor(lid),fr=lid-lo,LID=[10,11,12,13,14];
+  ed(LID[lo]);if(fr>.01&&lo<4)ed(LID[lo+1],0,0,fr);
+  ctx.drawImage(EYE,EX,EY);
+  body();ctx.drawImage(BODY,0,368);
+  head();
+  const bw=Math.min(1,S.worry),by=-1.5*envF;draw(26,0,by,1-bw);draw(27,0,by,bw);
+  for(const[id,o]of HAIR)warp(id,{...o,amp:o.amp*k},now,lag);
+  const rest=S.smile>S.sad?(S.smile>.4?39:38):(S.sad>.4?40:38);
+  const mid=c=>c==='0'?rest:MOUTH[c];
+  if(mouthA<1)draw(mid(mouthPrev),0,0,1-mouthA);draw(mid(mouthCur),0,0,mouthA<1?mouthA:1);
+  ctx.setTransform(1,0,0,1,0,0);
+  draw(47,0,0,M[47].op,'multiply');draw(48,0,0,M[48].op,'lighter');
+
+  if(started){
+    if(mode==='main')caption(virt?window.__VT:voice.currentTime);
+    else if(mode==='react'&&clip){const n=Math.min(clip.g.length,Math.ceil(react.currentTime*Math.max(clip.g.length/(clip.dur*.8),22)));setText(clip.g.slice(0,n).join(''),false);}
+    if(!virt)$('bar').firstChild.style.width=(100*voice.currentTime/(voice.duration||TL.duration))+'%';
+  }
+  if(!virt)requestAnimationFrame(loop);
+}
+
+/* ---------------- captions with a typewriter that follows the voice ---------------- */
+function caption(t){
+  const L=TL.lines;let i=-1;for(let j=0;j<L.length;j++){if(L[j][0]<=t+.05)i=j;else break;}
+  if(i<0){setText('',false);return;}
+  const st=L[i][0],en=L[i][1],g=L[i].g,dur=Math.max(.4,en-st);
+  const n=Math.min(g.length,Math.ceil((t-st)*Math.max(g.length/(dur*.85),22)));
+  setText(g.slice(0,n).join(''),/\?$/.test(L[i][2]));
+}
+
+/* ---------------- controls ---------------- */
+window.__frame=t=>{window.__VT=t;if(!started){started=true;mode='main';for(const id of['start','bPlay','bRe','bar'])$(id).classList.add('hide');$('dlg').classList.remove('hide');}loop(t*1000);};
+const PLAY='<svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" fill="#fff"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+let held=false;
+function setBtn(){$('bPlay').innerHTML=held?PLAY:PAUSE;$('bPlay').setAttribute('aria-label',held?'เล่นต่อ':'หยุดชั่วคราว');}
+function startAll(at){
+  done=new Set([...Q.keys()].filter(i=>Q[i].at<at-.5));mode='main';clip=null;react.pause();$('ch').classList.add('hide');
+  voice.currentTime=at;music.currentTime=at;held=false;voice.play().catch(()=>{});music.play().catch(()=>{});mFade=mFadeT=1;setBtn();
+}
+$('start').addEventListener('click',()=>{if(!$('start').dataset.ok)return;initAudio();if(AC&&AC.state==='suspended')AC.resume();
+  started=true;$('start').classList.add('hide');for(const id of['bPlay','bRe','bar','dlg'])$(id).classList.remove('hide');startAll(0);});
+$('bPlay').addEventListener('click',()=>{held=!held;
+  if(held){voice.pause();music.pause();react.pause();}
+  else{music.play().catch(()=>{});if(mode==='main')voice.play().catch(()=>{});if(mode==='react')react.play().catch(()=>{});}
+  setBtn();});
+$('bRe').addEventListener('click',()=>{picked=[];startAll(0);});
+const seek=x=>{const r=$('bar').getBoundingClientRect();startAll(Math.max(0,Math.min(1,(x-r.left)/r.width))*(voice.duration||TL.duration));};
+$('bar').addEventListener('pointerdown',e=>seek(e.clientX));
+$('bar').addEventListener('keydown',e=>{if(e.key==='ArrowRight')startAll(voice.currentTime+5);if(e.key==='ArrowLeft')startAll(Math.max(0,voice.currentTime-5));});
+}
+
+</script>
+<div style="position:fixed;left:0;right:0;bottom:2px;text-align:center;font:10px sans-serif;color:#0006;pointer-events:none;z-index:99">© 2026 Dreaming sheep · สงวนลิขสิทธิ์ · ห้ามนำไปใช้เชิงพาณิชย์โดยไม่ได้รับอนุญาต</div>
+</body>
+</html>
